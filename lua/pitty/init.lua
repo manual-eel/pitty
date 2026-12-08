@@ -78,12 +78,17 @@ function M.scrollback()
 	vim.cmd("normal! zb")
 
 	vim.keymap.set("n", "q", "<cmd>qa!<cr>", { buffer = true })
+	local copy = require("vim.ui.clipboard.osc52").copy("+")
 	vim.api.nvim_create_autocmd("TextYankPost", {
 		buffer = 0,
 		callback = function()
 			local event = vim.v.event
 			if event.operator == "y" then
-				vim.fn.setreg("+", event.regcontents, event.regtype)
+				local lines = vim.list_extend({}, event.regcontents)
+				if event.regtype == "V" then
+					table.insert(lines, "")
+				end
+				copy(lines)
 				vim.schedule(function()
 					vim.cmd("qa!")
 				end)
