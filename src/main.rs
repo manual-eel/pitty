@@ -58,6 +58,12 @@ fn main() -> anyhow::Result<()> {
             KeyBinding::new("enter", ConfirmSelection, Some(KEY_CONTEXT)),
             KeyBinding::new("escape", DismissPicker, Some(KEY_CONTEXT)),
         ]);
+        if cfg!(not(target_os = "macos")) {
+            cx.bind_keys([
+                KeyBinding::new("ctrl-shift-c", Copy, Some(terminal_view::KEY_CONTEXT)),
+                KeyBinding::new("ctrl-shift-v", Paste, Some(terminal_view::KEY_CONTEXT)),
+            ]);
+        }
         cx.on_action(|_: &Quit, cx| cx.quit());
         cx.on_window_closed(|cx| {
             if cx.windows().is_empty() {
