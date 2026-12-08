@@ -5,6 +5,10 @@ use anyhow::Context;
 const DEFAULT_SESSIONS_DIR: &str = "~/path/to/my/repositories";
 const DEFAULT_POPUP_COMMAND: &str = "lazygit";
 const FALLBACK_SHELL: &str = "/bin/sh";
+#[cfg(target_os = "macos")]
+const DEFAULT_FONT_FAMILY: &str = "Menlo";
+#[cfg(not(target_os = "macos"))]
+const DEFAULT_FONT_FAMILY: &str = "DejaVu Sans Mono";
 
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)]
@@ -39,7 +43,7 @@ pub struct FontConfig {
 impl Default for FontConfig {
     fn default() -> Self {
         Self {
-            family: "Menlo".to_string(),
+            family: DEFAULT_FONT_FAMILY.to_string(),
             size: 14,
         }
     }
