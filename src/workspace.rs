@@ -49,7 +49,11 @@ pub const TRAFFIC_LIGHT_POSITION: (f32, f32) = (
     TRAFFIC_LIGHT_PADDING,
     (TAB_BAR_HEIGHT - TRAFFIC_LIGHT_SIZE) / 2.0,
 );
-const TRAFFIC_LIGHT_INSET: f32 = TRAFFIC_LIGHT_PADDING * 2.0 + TRAFFIC_LIGHT_CLUSTER_WIDTH;
+const TAB_BAR_LEADING_INSET: f32 = if cfg!(target_os = "macos") {
+    TRAFFIC_LIGHT_PADDING * 2.0 + TRAFFIC_LIGHT_CLUSTER_WIDTH
+} else {
+    12.0
+};
 const DEFAULT_SESSION: &str = "main";
 const POPUP_SIZE_FRACTION: f32 = 0.85;
 
@@ -957,7 +961,7 @@ impl Workspace {
             .flex_row()
             .flex_none()
             .h(px(TAB_BAR_HEIGHT))
-            .pl(px(TRAFFIC_LIGHT_INSET))
+            .pl(px(TAB_BAR_LEADING_INSET))
             .bg(rgb(ui::TAB_BAR_BACKGROUND))
             .on_mouse_down(MouseButton::Left, |event: &MouseDownEvent, window, _| {
                 if event.click_count == 2 {
@@ -1019,7 +1023,29 @@ impl Workspace {
                     )
                     .child(tab.last_focused.read(cx).title())
             }))
+            .when(cfg!(not(target_os = "macos")), |bar| {
+                bar.child(render_close_button())
+            })
     }
+}
+
+fn render_close_button() -> impl IntoElement {
+    div()
+        .flex_none()
+        .h_full()
+        .px_3()
+        .flex()
+        .items_center()
+        .border_l_1()
+        .border_color(rgb(ui::BORDER))
+        .text_size(px(16.))
+        .cursor_pointer()
+        .hover(|button| button.text_color(rgb(ui::TEXT)))
+        .on_mouse_down(MouseButton::Left, |_, window, cx| {
+            cx.stop_propagation();
+            window.remove_window();
+        })
+        .child("×")
 }
 
 impl Render for Workspace {
