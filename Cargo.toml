@@ -1,0 +1,18 @@
+[package]
+name = "pitty"
+version = "0.1.0"
+edition = "2024"
+
+[package.metadata.bundle]
+name = "Pitty"
+identifier = "dev.manual-eel.pitty"
+
+[dependencies]
+anyhow = "1.0.104"
+libc = "0.2.191"
+alacritty_terminal = "0.26.0"
+async-channel = "2.5.0"
+fff-search = "=0.11.1-nightly.f64bab2"
+gpui = "0.2.2"
+toml = "1.1.8"
+serde = "1.0.229"
