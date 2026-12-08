@@ -16,3 +16,6 @@ fff-search = "=0.11.1-nightly.f64bab2"
 gpui = "0.2.2"
 toml = "1.1.8"
 serde = "1.0.229"
+
+[patch.crates-io]
+xattr = { path = "patches/xattr" }

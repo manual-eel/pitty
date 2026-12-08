@@ -2,6 +2,7 @@ mod colors;
 mod config;
 mod control;
 mod keys;
+mod process;
 mod repos;
 mod session_picker;
 mod terminal_element;

@@ -26,7 +26,7 @@ use gpui::{
 };
 
 use crate::{
-    colors, config, control, keys,
+    colors, config, control, keys, process,
     terminal_element::{PADDING, TerminalElement},
 };
 
@@ -260,37 +260,17 @@ impl TerminalView {
         cx.notify();
     }
 
-    pub fn foreground_process_name(&self) -> Option<String> {
+    fn foreground_group(&self) -> Option<libc::pid_t> {
         let group = unsafe { libc::tcgetpgrp(self.pty_fd) };
-        if group <= 0 {
-            return None;
-        }
-        let mut name = [0u8; 256];
-        let len = unsafe { libc::proc_name(group, name.as_mut_ptr().cast(), name.len() as u32) };
-        (len > 0).then(|| String::from_utf8_lossy(&name[..len as usize]).into_owned())
+        (group > 0).then_some(group)
+    }
+
+    pub fn foreground_process_name(&self) -> Option<String> {
+        process::name(self.foreground_group()?)
     }
 
     pub fn working_directory(&self) -> Option<PathBuf> {
-        let group = unsafe { libc::tcgetpgrp(self.pty_fd) };
-        if group <= 0 {
-            return None;
-        }
-        let mut info: libc::proc_vnodepathinfo = unsafe { std::mem::zeroed() };
-        let size = std::mem::size_of::<libc::proc_vnodepathinfo>() as libc::c_int;
-        let written = unsafe {
-            libc::proc_pidinfo(
-                group,
-                libc::PROC_PIDVNODEPATHINFO,
-                0,
-                (&mut info as *mut libc::proc_vnodepathinfo).cast(),
-                size,
-            )
-        };
-        if written != size {
-            return None;
-        }
-        let path = unsafe { std::ffi::CStr::from_ptr(info.pvi_cdir.vip_path.as_ptr().cast()) };
-        let path = PathBuf::from(path.to_str().ok()?);
+        let path = process::working_directory(self.foreground_group()?)?;
         path.is_dir().then_some(path)
     }
 

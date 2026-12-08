@@ -4,7 +4,7 @@ use anyhow::Context;
 
 const DEFAULT_SESSIONS_DIR: &str = "~/path/to/my/repositories";
 const DEFAULT_POPUP_COMMAND: &str = "lazygit";
-const FALLBACK_SHELL: &str = "/bin/zsh";
+const FALLBACK_SHELL: &str = "/bin/sh";
 
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)]
