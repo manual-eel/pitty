@@ -965,7 +965,7 @@ impl Workspace {
             .bg(rgb(ui::TAB_BAR_BACKGROUND))
             .on_mouse_down(MouseButton::Left, |event: &MouseDownEvent, window, _| {
                 if event.click_count == 2 {
-                    window.titlebar_double_click();
+                    titlebar_double_click(window);
                 } else {
                     window.start_window_move();
                 }
@@ -1014,7 +1014,7 @@ impl Workspace {
                         cx.listener(move |this, event: &MouseDownEvent, window, cx| {
                             cx.stop_propagation();
                             if event.click_count == 2 {
-                                window.titlebar_double_click();
+                                titlebar_double_click(window);
                                 return;
                             }
                             this.activate_tab(index, window, cx);
@@ -1024,28 +1024,47 @@ impl Workspace {
                     .child(tab.last_focused.read(cx).title())
             }))
             .when(cfg!(not(target_os = "macos")), |bar| {
-                bar.child(render_close_button())
+                bar.child(render_window_controls())
             })
     }
 }
 
-fn render_close_button() -> impl IntoElement {
+fn titlebar_double_click(window: &Window) {
+    if cfg!(target_os = "macos") {
+        window.titlebar_double_click();
+    } else {
+        window.zoom_window();
+    }
+}
+
+fn render_window_controls() -> impl IntoElement {
     div()
         .flex_none()
+        .h_full()
+        .flex()
+        .border_l_1()
+        .border_color(rgb(ui::BORDER))
+        .text_size(px(16.))
+        .child(render_window_button("−", |window| {
+            window.minimize_window()
+        }))
+        .child(render_window_button("□", |window| window.zoom_window()))
+        .child(render_window_button("×", |window| window.remove_window()))
+}
+
+fn render_window_button(label: &'static str, action: fn(&mut Window)) -> impl IntoElement {
+    div()
         .h_full()
         .px_3()
         .flex()
         .items_center()
-        .border_l_1()
-        .border_color(rgb(ui::BORDER))
-        .text_size(px(16.))
         .cursor_pointer()
         .hover(|button| button.text_color(rgb(ui::TEXT)))
-        .on_mouse_down(MouseButton::Left, |_, window, cx| {
+        .on_mouse_down(MouseButton::Left, move |_, window, cx| {
             cx.stop_propagation();
-            window.remove_window();
+            action(window);
         })
-        .child("×")
+        .child(label)
 }
 
 impl Render for Workspace {
