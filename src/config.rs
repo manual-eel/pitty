@@ -1,6 +1,8 @@
-use std::{ffi::CStr, path::PathBuf};
+use std::{collections::BTreeMap, ffi::CStr, path::PathBuf};
 
 use anyhow::Context;
+
+use crate::keybindings::{self, Keys};
 
 const DEFAULT_SESSIONS_DIR: &str = "~/path/to/my/repositories";
 const DEFAULT_POPUP_COMMAND: &str = "lazygit";
@@ -18,6 +20,7 @@ pub struct Config {
     pub sessions_dir: String,
     pub popup_command: String,
     pub font: FontConfig,
+    pub keys: BTreeMap<String, Keys>,
 }
 
 impl Default for Config {
@@ -27,6 +30,7 @@ impl Default for Config {
             sessions_dir: DEFAULT_SESSIONS_DIR.to_string(),
             popup_command: DEFAULT_POPUP_COMMAND.to_string(),
             font: FontConfig::default(),
+            keys: keybindings::defaults(),
         }
     }
 }

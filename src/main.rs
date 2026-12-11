@@ -1,6 +1,7 @@
 mod colors;
 mod config;
 mod control;
+mod keybindings;
 mod keys;
 mod process;
 mod repos;
@@ -11,59 +12,21 @@ mod workspace;
 
 use async_channel::Receiver;
 use gpui::{
-    App, Application, Bounds, KeyBinding, TitlebarOptions, WindowBounds, WindowHandle,
-    WindowOptions, actions, point, prelude::*, px, size,
+    App, Application, Bounds, TitlebarOptions, WindowBounds, WindowHandle, WindowOptions, actions,
+    point, prelude::*, px, size,
 };
 
 use control::Request;
-use session_picker::{ConfirmSelection, DismissPicker, KEY_CONTEXT, SelectNext, SelectPrevious};
-use terminal_view::{Copy, Paste};
-
-use workspace::{
-    ClosePane, FocusDown, FocusLeft, FocusRight, FocusUp, NewTab, NextTab, OpenScrollback,
-    PreviousTab, SplitDown, SplitRight, SwitchToLastSession, TRAFFIC_LIGHT_POSITION, TogglePopup,
-    ToggleSessionPicker, Workspace,
-};
+use workspace::{TRAFFIC_LIGHT_POSITION, Workspace};
 
 actions!(pitty, [Quit]);
 
 fn main() -> anyhow::Result<()> {
     let conf = config::Config::new()?;
+    let key_bindings = keybindings::load(&conf.keys)?;
     Application::new().run(|cx: &mut App| {
         cx.set_global(conf);
-        cx.bind_keys([
-            KeyBinding::new("cmd-q", Quit, None),
-            KeyBinding::new("ctrl-space v", SplitRight, None),
-            KeyBinding::new("ctrl-space h", SplitDown, None),
-            KeyBinding::new("ctrl-space w", NewTab, None),
-            KeyBinding::new("ctrl-space f", ToggleSessionPicker, None),
-            KeyBinding::new("ctrl-space s", SwitchToLastSession, None),
-            KeyBinding::new("ctrl-space g", TogglePopup, None),
-            KeyBinding::new("ctrl-space [", OpenScrollback, None),
-            KeyBinding::new("cmd-k", NextTab, None),
-            KeyBinding::new("cmd-j", PreviousTab, None),
-            KeyBinding::new("cmd-w", ClosePane, None),
-            KeyBinding::new("ctrl-h", FocusLeft, None),
-            KeyBinding::new("ctrl-j", FocusDown, None),
-            KeyBinding::new("ctrl-k", FocusUp, None),
-            KeyBinding::new("ctrl-l", FocusRight, None),
-            KeyBinding::new("cmd-c", Copy, Some(terminal_view::KEY_CONTEXT)),
-            KeyBinding::new("cmd-v", Paste, Some(terminal_view::KEY_CONTEXT)),
-            KeyBinding::new("up", SelectPrevious, Some(KEY_CONTEXT)),
-            KeyBinding::new("ctrl-k", SelectPrevious, Some(KEY_CONTEXT)),
-            KeyBinding::new("ctrl-p", SelectPrevious, Some(KEY_CONTEXT)),
-            KeyBinding::new("down", SelectNext, Some(KEY_CONTEXT)),
-            KeyBinding::new("ctrl-j", SelectNext, Some(KEY_CONTEXT)),
-            KeyBinding::new("ctrl-n", SelectNext, Some(KEY_CONTEXT)),
-            KeyBinding::new("enter", ConfirmSelection, Some(KEY_CONTEXT)),
-            KeyBinding::new("escape", DismissPicker, Some(KEY_CONTEXT)),
-        ]);
-        if cfg!(not(target_os = "macos")) {
-            cx.bind_keys([
-                KeyBinding::new("ctrl-shift-c", Copy, Some(terminal_view::KEY_CONTEXT)),
-                KeyBinding::new("ctrl-shift-v", Paste, Some(terminal_view::KEY_CONTEXT)),
-            ]);
-        }
+        cx.bind_keys(key_bindings);
         cx.on_action(|_: &Quit, cx| cx.quit());
         cx.on_window_closed(|cx| {
             if cx.windows().is_empty() {
