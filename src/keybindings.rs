@@ -9,7 +9,8 @@ use crate::{
     terminal_view::{self, Copy, Paste},
     workspace::{
         ClosePane, FocusDown, FocusLeft, FocusRight, FocusUp, NewTab, NextTab, OpenScrollback,
-        PreviousTab, SplitDown, SplitRight, SwitchToLastSession, TogglePopup, ToggleSessionPicker,
+        PreviousTab, SplitHorizontally, SplitVertically, SwitchToLastSession, TogglePopup,
+        ToggleSessionPicker,
     },
 };
 
@@ -53,14 +54,14 @@ const BINDINGS: &[Binding] = &[
         defaults: &["cmd-q"],
     },
     Binding {
-        name: "split_right",
-        action: || Box::new(SplitRight),
+        name: "split_vertically",
+        action: || Box::new(SplitVertically),
         context: None,
         defaults: &["ctrl-space v"],
     },
     Binding {
-        name: "split_down",
-        action: || Box::new(SplitDown),
+        name: "split_horizontally",
+        action: || Box::new(SplitHorizontally),
         context: None,
         defaults: &["ctrl-space h"],
     },

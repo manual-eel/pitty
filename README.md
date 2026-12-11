@@ -38,7 +38,7 @@ family = "Menlo"
 size = 14
 
 [keys]                                     # unlisted actions keep their defaults
-split_right = "alt-v"
+split_vertically = "alt-v"
 focus_left = ["ctrl-h", "alt-h"]           # multiple binds for the same action
 quit = []                                  # unbind
 ```
@@ -49,7 +49,7 @@ quit = []                                  # unbind
 
 | Key | Action | `[keys]` name |
 | --- | --- | --- |
-| `ctrl-space v` / `h` | Split vertically / horizontally | `split_right` / `split_down` |
+| `ctrl-space v` / `h` | Split vertically / horizontally | `split_vertically` / `split_horizontally` |
 | `ctrl-h/j/k/l` | Move focus (including nvim splits) | `focus_left` / `focus_down` / `focus_up` / `focus_right` |
 | `cmd-w` | Close pane | `close_pane` |
 | `ctrl-space w` | New tab | `new_tab` |

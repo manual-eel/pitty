@@ -22,8 +22,8 @@ use crate::{
 actions!(
     pitty,
     [
-        SplitRight,
-        SplitDown,
+        SplitVertically,
+        SplitHorizontally,
         ClosePane,
         FocusLeft,
         FocusRight,
@@ -1090,12 +1090,14 @@ impl Render for Workspace {
                 cx,
                 Self::switch_to_last_session,
             ))
-            .on_action(Self::unless_popup::<SplitRight>(cx, |this, window, cx| {
-                this.split(Axis::Horizontal, window, cx)
-            }))
-            .on_action(Self::unless_popup::<SplitDown>(cx, |this, window, cx| {
-                this.split(Axis::Vertical, window, cx)
-            }))
+            .on_action(Self::unless_popup::<SplitVertically>(
+                cx,
+                |this, window, cx| this.split(Axis::Horizontal, window, cx),
+            ))
+            .on_action(Self::unless_popup::<SplitHorizontally>(
+                cx,
+                |this, window, cx| this.split(Axis::Vertical, window, cx),
+            ))
             .on_action(
                 cx.listener(|this, _: &TogglePopup, window, cx| this.toggle_popup(window, cx)),
             )
